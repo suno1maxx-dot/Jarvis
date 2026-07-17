@@ -8,6 +8,10 @@
 # --- Cœur (orchestrateur) ---
 requests>=2.31
 
+# --- Interface HUD (serveur web local + WebSocket) ---
+fastapi>=0.110
+uvicorn[standard]>=0.29
+
 # --- Musique (MusicGen small via Hugging Face) ---
 transformers>=4.44
 scipy>=1.11

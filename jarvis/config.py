@@ -4,12 +4,18 @@ Tous les chemins, URLs, noms de modèles et timeouts sont regroupés ici.
 Adapter cette section à votre machine si vos chemins diffèrent.
 """
 
+import sys
 from pathlib import Path
 
 # ---------------------------------------------------------------------------
 # Dossiers du projet
 # ---------------------------------------------------------------------------
-RACINE = Path(__file__).resolve().parent.parent
+# En mode exécutable PyInstaller (« gelé »), les fichiers générés et la mémoire
+# doivent vivre À CÔTÉ de Jarvis.exe (portabilité), pas dans l'archive interne.
+if getattr(sys, "frozen", False):
+    RACINE = Path(sys.executable).resolve().parent
+else:
+    RACINE = Path(__file__).resolve().parent.parent
 DOSSIER_SORTIES = RACINE / "sorties"
 DOSSIER_IMAGES = DOSSIER_SORTIES / "images"
 DOSSIER_MUSIQUE = DOSSIER_SORTIES / "musique"
@@ -51,6 +57,16 @@ WHISPER_MODELE = "small"      # "medium" possible : +1 Go de RAM, plus précis, 
 WHISPER_DEVICE = "cpu"
 WHISPER_COMPUTE = "int8"      # Quantification int8 : rapide et léger sur CPU
 MICRO_FREQUENCE = 16000       # Hz — fréquence native de Whisper
+# Paramètres du mode « mains libres » (bouton micro de l'interface web) :
+MICRO_DUREE_MAX = 12.0        # s — durée maximale d'un enregistrement
+MICRO_SEUIL_VOIX = 0.01       # niveau RMS au-dessus duquel on considère qu'on parle
+MICRO_SILENCE_FIN = 1.2       # s de silence après la parole → fin d'enregistrement
+
+# ---------------------------------------------------------------------------
+# Interface web (HUD type Iron Man) — servie en local uniquement
+# ---------------------------------------------------------------------------
+UI_HOTE = "127.0.0.1"  # Ne JAMAIS exposer sur 0.0.0.0 : Jarvis est personnel
+UI_PORT = 8765
 
 # ---------------------------------------------------------------------------
 # Piper (synthèse vocale) — SUR CPU

@@ -98,6 +98,68 @@ def ecouter() -> str:
     return texte
 
 
+def ecouter_auto() -> str:
+    """Enregistre le micro en mains libres : s'arrête tout seul après un silence.
+
+    Utilisé par le bouton micro de l'interface web (pas de clavier disponible).
+    Détection simple par énergie (RMS) : on attend que l'utilisateur parle,
+    puis on coupe après MICRO_SILENCE_FIN secondes de silence, avec une durée
+    plafonnée à MICRO_DUREE_MAX.
+
+    Returns:
+        Le texte transcrit, ou chaîne vide si rien n'a été dit.
+
+    Raises:
+        ErreurVoix: micro indisponible ou dépendance manquante.
+    """
+    try:
+        import numpy as np
+        import sounddevice as sd
+    except ImportError as exc:
+        raise ErreurVoix(
+            "sounddevice/numpy manquants. Exécutez : pip install -r requirements.txt"
+        ) from exc
+
+    bloc = int(config.MICRO_FREQUENCE * 0.1)  # Blocs de 100 ms
+    morceaux: list = []
+    a_parle = False
+    silence_cumule = 0.0
+    duree_totale = 0.0
+
+    try:
+        with sd.InputStream(
+            samplerate=config.MICRO_FREQUENCE,
+            channels=1,
+            dtype="float32",
+            blocksize=bloc,
+        ) as flux:
+            while duree_totale < config.MICRO_DUREE_MAX:
+                donnees, _depasse = flux.read(bloc)
+                morceaux.append(donnees.copy())
+                duree_totale += 0.1
+                # Énergie du bloc : au-dessus du seuil = quelqu'un parle.
+                rms = float(np.sqrt((donnees ** 2).mean()))
+                if rms > config.MICRO_SEUIL_VOIX:
+                    a_parle = True
+                    silence_cumule = 0.0
+                elif a_parle:
+                    silence_cumule += 0.1
+                    if silence_cumule >= config.MICRO_SILENCE_FIN:
+                        break  # Fin de phrase détectée.
+    except sd.PortAudioError as exc:
+        raise ErreurVoix(f"Micro indisponible : {exc}") from exc
+
+    if not a_parle or not morceaux:
+        return ""
+    audio = np.concatenate(morceaux)[:, 0]
+
+    debut = time.monotonic()
+    segments, _infos = _obtenir_whisper().transcribe(audio, language="fr")
+    texte = " ".join(seg.text.strip() for seg in segments).strip()
+    log.info("Transcription en %.1f s : « %s »", time.monotonic() - debut, texte)
+    return texte
+
+
 # ---------------------------------------------------------------------------
 # Sortie : texte → haut-parleurs (Piper sur CPU)
 # ---------------------------------------------------------------------------
