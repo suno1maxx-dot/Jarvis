@@ -1,0 +1,19 @@
+# Dépendances de Jarvis (Python 3.11)
+#
+# IMPORTANT — installer PyTorch avec CUDA AVANT ce fichier :
+#   pip install torch --index-url https://download.pytorch.org/whl/cu121
+#
+# (sinon pip installera la version CPU et MusicGen sera très lent)
+
+# --- Cœur (orchestrateur) ---
+requests>=2.31
+
+# --- Musique (MusicGen small via Hugging Face) ---
+transformers>=4.44
+scipy>=1.11
+numpy>=1.26,<2.0
+
+# --- Voix (Whisper entrée + lecture audio ; Piper est un binaire externe) ---
+faster-whisper>=1.0
+sounddevice>=0.4.6
+soundfile>=0.12

@@ -1,0 +1,16 @@
+# Environnements virtuels
+venv/
+.venv/
+
+# Python
+__pycache__/
+*.pyc
+
+# Données locales de Jarvis (générées à l'usage)
+sorties/
+jarvis.db
+
+# Caches de modèles éventuels
+*.onnx
+*.safetensors
+*.gguf
